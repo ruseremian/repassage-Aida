@@ -22,7 +22,7 @@ const structuredData = {
       name: business.name,
       description: "Service de repassage à domicile à Ittenheim et ses environs.",
       telephone: business.phoneE164,
-      priceRange: "8 € / kg",
+      priceRange: "6,50 € à 8 € / kg",
       areaServed: { "@type": "City", name: "Ittenheim", containedInPlace: { "@type": "Country", name: "France" } },
       availableLanguage: "fr",
     },
