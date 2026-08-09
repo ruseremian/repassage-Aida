@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Repassage Aïda
 
-## Getting Started
+Site vitrine de **Repassage Aïda**, service local de repassage à domicile à Ittenheim et dans les environs. Le site présente le service, les tarifs, la zone d’intervention et permet de prendre contact directement par SMS.
 
-First, run the development server:
+## Stack technique
+
+- Next.js 16 avec App Router
+- React 19 et TypeScript
+- Tailwind CSS 4
+- ESLint
+- Icônes Lucide React
+- Déploiement prévu sur Vercel
+
+Le site est statique, sans base de données, cookies, outil de suivi ou variable d’environnement obligatoire.
+
+## Développement local
+
+Prérequis : Node.js 20.9 ou version ultérieure et npm.
 
 ```bash
+git clone https://github.com/ruseremian/repassage-Aida.git
+cd repassage-Aida
+git switch preprod
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrir ensuite [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Les informations métier modifiables — numéro de téléphone, prix et zone de service — sont centralisées dans `src/data/business.ts`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Vérifications et build de production
 
-## Learn More
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm run start
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Structure du projet
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+src/
+├── app/          # Route principale, metadata, sitemap et robots
+├── components/   # Composants d’interface réutilisables
+├── data/         # Informations métier centralisées
+├── lib/          # Configuration partagée du site
+└── sections/     # Sections de la page d’accueil
+public/           # Ressources statiques et visuel Open Graph
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Stratégie de branches
 
-## Deploy on Vercel
+- `main` : branche de production. Chaque push déclenche le déploiement Production sur Vercel.
+- `preprod` : branche de développement et de pré-production. Chaque push crée un déploiement Preview Vercel.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Le développement courant se fait sur `preprod`. Après validation du déploiement Preview, la branche est fusionnée dans `main` :
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+git switch preprod
+git pull origin preprod
+# développement, vérifications, commit et push
+git push origin preprod
+
+git switch main
+git merge --ff-only preprod
+git push origin main
+```
+
+Pour les évolutions importantes, créer une branche courte depuis `preprod`, puis ouvrir une pull request vers `preprod`.
+
+## Déploiement sur Vercel
+
+1. Se connecter à [Vercel](https://vercel.com/new).
+2. Importer le dépôt GitHub `ruseremian/repassage-Aida`.
+3. Conserver le framework détecté **Next.js** et les réglages de build par défaut.
+4. Déployer le projet sans variable d’environnement.
+5. Dans **Settings → Git**, vérifier que la branche de production est `main`.
+
+Vercel créera automatiquement :
+
+- un déploiement Production pour `main` ;
+- un déploiement Preview pour chaque push sur `preprod`.
+
+La variable facultative `NEXT_PUBLIC_SITE_URL` peut être définie plus tard si un nom de domaine personnalisé est ajouté. Sans elle, le site utilise automatiquement l’URL de production Vercel.
+
+## Contenu et confidentialité
+
+Le site ne contient aucun formulaire serveur, outil d’analyse, cookie publicitaire ou script de suivi. Les liens de contact ouvrent directement l’application SMS ou le téléphone de l’appareil.
